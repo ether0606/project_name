@@ -22,6 +22,7 @@
           <tr>
             <th scope="col">ID</th>
             <th scope="col">Name</th>
+            <th scope="col">Category</th>
             <th scope="col">Description</th>
             <th scope="col">Price</th>
             <th scope="col" class="text-end">Actions</th>
@@ -36,6 +37,7 @@
           <tr v-for="product in products" :key="product.id">
             <td>{{ product.id }}</td>
             <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
             <td>{{ product.description }}</td>
             <td>{{ product.price }}</td>
             <td class="text-end text-nowrap">

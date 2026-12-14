@@ -30,6 +30,16 @@
             >
           </div>
           <div class="mb-3">
+            <label class="form-label" for="category_id">Category</label>
+            <select
+              id="category_id"
+              v-model.trim="form.category_id"
+              class="form-control" >
+              <option value="">Select category</option>
+              <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
             <label class="form-label" for="description">Description</label>
             <textarea
               id="description"
@@ -40,12 +50,11 @@
           </div>
           <div class="mb-3">
             <label class="form-label" for="price">Price</label>
-            <textarea
+            <input
               id="price"
               v-model.trim="form.price"
               class="form-control"
-              rows="3"
-            ></textarea>
+            />
           </div>
           <div class="d-flex gap-2">
             <button class="btn btn-primary" type="submit" :disabled="saving">
@@ -63,13 +72,14 @@
 
 <script>
 import { getproduct, saveProduct,updateProduct } from '../services/products'
-
+import {getcategories} from '../services/categories'
 function emptyForm() {
   return {
     id: null,
     name: '',
     description: '',
-    price: ''
+    price: '',
+    category_id:''
   }
 }
 
@@ -81,7 +91,8 @@ export default {
       formReady: false,
       loading: false,
       saving: false,
-      error: ''
+      error: '',
+      categories:[]
     }
   },
   computed: {
@@ -93,6 +104,9 @@ export default {
     '$route.params.id'() {
       this.loadproduct()
     }
+  },
+  mounted() {
+    this.getcategories()
   },
   created() {
     this.loadproduct()
@@ -121,7 +135,8 @@ export default {
           id: product.id,
           name: product.name || '',
           description: product.description || '',
-          price: product.price || ''
+          price: product.price || '',
+          category_id: product.category_id || ''
         }
         this.formReady = true
       } catch (error) {
@@ -131,6 +146,7 @@ export default {
       }
     },
     async saveProduct() {
+     
       this.saving = true
       this.error = ''
 
@@ -138,10 +154,13 @@ export default {
         const payload = {
           name: this.form.name,
           description: this.form.description,
-          price: this.form.price
+          price: this.form.price,
+          category_id:this.form.category_id
         }
+        
         let result = []
-        if(this.isEditing){
+       
+        if(!this.isEditing){
           result = await saveProduct(payload)
         }else{
           result = await updateProduct(this.form.id, payload)
@@ -155,6 +174,17 @@ export default {
         this.error = `Could not save product: ${error.message}`
       } finally {
         this.saving = false
+      }
+    },
+    async getcategories(){
+      this.loading = true
+      try {
+        const category = await getcategories()
+        this.categories =category.data
+      } catch (error) {
+        this.error = `Could not load category: ${error.message}`
+      } finally {
+        this.loading = false
       }
     }
   }
